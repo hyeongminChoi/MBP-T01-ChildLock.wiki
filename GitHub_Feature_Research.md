@@ -1,4 +1,7 @@
-**GitHub Issues**
+# **GitHub 핵심 기능(Issue, Wiki, PR, Action)**
+
+
+## **GitHub Issues**
 
 **1\. GitHub Issues란?**
 
@@ -124,7 +127,7 @@ Issue를 효과적으로 관리하기 위해서는
 정기적으로 검토하여 종료함으로써  
 Issue 목록의 가독성을 유지할 수 있다.
 
-**GitHub Wiki**
+## **GitHub Wiki**
 
 **1\. GitHub Wiki란?**
 
@@ -238,7 +241,7 @@ GitHub Wiki를 적극적으로 활용하면
 개인 중심의 개발이 아닌  
 팀 중심의 개발 방식으로 운영될 수 있다.
 
-**GitHub Pull Request(PR)**
+## **GitHub Pull Request(PR)**
 
 **1\. Pull Request란?**
 
@@ -329,7 +332,7 @@ Pull Request를 중심으로 협업을 진행하면
 이러한 이유로 Pull Request는  
 팀 프로젝트에서 필수적인 협업 도구로 활용된다.
 
-**GitHub Actions**
+## **GitHub Actions**
 
 **1\. GitHub Actions란?**
 
@@ -409,7 +412,7 @@ Pull Request가 생성되면 GitHub Actions가 자동으로 실행되어
 
 이러한 구조는 팀 개발에서 안정성과 신뢰성을 크게 향상시킨다.
 
-**GitHub 협업 도구 기반 유기적 워크플로우 시나리오**
+## **GitHub 협업 도구 기반 유기적 워크플로우 시나리오**
 
 본 시나리오는 **'신규 기능 개발'** 상황을 가정하여 GitHub의 주요 기능들이 어떻게 유기적으로 맞물려 돌아가는지 단계별로 설명한다.
 
