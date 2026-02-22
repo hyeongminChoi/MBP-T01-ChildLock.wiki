@@ -72,39 +72,45 @@ Exception Scenario 2 | 클러스터 표시 불가 → 기능은 유지하되 진
 
 # Sequence Diagram(상세 시나리오까지)
 
-## UC-1 차일드 락 설정/해제
+## UC-1. 차일드 락 설정/해제
+
+---
+
 ### 1) 개요
 
-운전자가 운전석의 차일드락 제어 버튼(좌/우/일괄, ON/OFF)을 조작하면, ECLSController가 현재 차량 상태 및 후측방 위험 여부를 확인한 뒤 대상 도어의 차일드락 상태를 변경하고, 결과를 도어 모듈 및 클러스터에 반영·표시한다.
+운전자가 운전석의 차일드락 제어 버튼(ON/OFF)을 조작하면, ECLSController가 현재 차량 상태 및 후측방 위험 여부를 확인한 뒤 후석 도어 차일드락 상태를 변경하고, 그 결과를 도어 모듈과 클러스터에 반영·표시한다.
+차일드락은 차량 후석 전체에 대해 단일 상태로 관리되며, 내부 손잡이 개방 가능 여부를 제어한다.
 
 ---
 
 ### 2) 참여 요소 (Sequence Diagram 기준 명칭 통일)
 
-Actors
-- Driver
+#### Actors
 
-System Components
-- Driver Button Interface (boundary)
-- ECLSController (control)
-- Vehicle State Interface (boundary)
-- ChildLockState (entity)
-- Rear Door Interface (boundary)
-- Cluster Interface (boundary)
+* **Driver**
+
+#### System Components
+
+* **Driver Button Interface** *(boundary)*
+* **ECLSController** *(control)*
+* **Vehicle State Interface** *(boundary)*
+* **ChildLockState** *(entity)*
+* **Rear Door Interface** *(boundary)*
+* **Cluster Interface** *(boundary)*
 
 ---
 
 ### 3) Preconditions (사전 조건)
 
-- 차량이 시스템 동작 가능 상태(전원 ON)이다.
-- 차일드락 ECU 및 도어 모듈이 정상 동작 중이다.
-- 클러스터 및 LED 표시 장치가 정상이다.
+* 차량 전원이 ON이며 시스템 동작 가능 상태이다.
+* 차일드락 ECU 및 도어 모듈이 정상 동작 중이다.
+* 클러스터 및 도어 패널 LED 표시 장치가 정상이다.
 
 ---
 
 ### 4) Trigger (트리거)
 
-운전자가 운전석의 차일드락 버튼(좌/우 개별 또는 일괄, ON/OFF)을 조작하여 상태 변경을 요청한다.
+운전자가 운전석의 차일드락 버튼을 조작하여 상태 변경(ON 또는 OFF)을 요청한다.
 
 ---
 
@@ -112,65 +118,85 @@ System Components
 
 아래 단계 번호는 시퀀스 다이어그램의 메시지 번호와 1:1로 매칭된다.
 
-1. Driver → Driver Button Interface
-`ChildLockButtonPressed(target: ALL, command: ON | OFF)` 입력 전달
-2. Driver Button Interface → ECLSController
-`onButtonEvent(target, command)` 로 버튼 이벤트 통지
-3. ECLSController → Vehicle State Interface
-`getVehicleState()` 로 현재 차량 상태 조회 (후측방 위험 여부 포함)
-4. Vehicle State Interface → ECLSController
-현재 차량 상태 반환 (예: `{rearSideDanger: true | false}`)
-5. ECLSController → ChildLockState
-`getChildLock(target)` 으로 현재 차일드락 상태 조회
-6. ChildLockState → ECLSController
-현재 상태 ON | OFF 반환
-7. ECLSController → ChildLockState
-setChildLock(target, command) 으로 상태 변경 요청
-(단, command=OFF이고 후측방 위험 감지 시 이 단계 스킵 → Exception Scenario 1)
-8. ChildLockState → ECLSController
-변경 처리 완료 ACK 반환
-9. ECLSController → Rear Door Interface
-applyChildLockState(target, newState) 로 도어 모듈에 상태 반영
-10. Rear Door Interface → ECLSController
-적용 완료 ACK 반환
-11. ECLSController → Cluster Interface
-Display("차일드락 [좌/우/전체] : ON | OFF") 상태 표시 요청
-12. Cluster Interface → ECLSController
-표시 완료 displayed 반환
+1. **Driver → Driver Button Interface**
+   `ChildLockButtonPressed(command: ON | OFF)`
+
+2. **Driver Button Interface → ECLSController**
+   `onButtonEvent(command)`
+
+3. **ECLSController → Vehicle State Interface**
+   `getVehicleState()` (후측방 위험 여부 포함)
+
+4. **Vehicle State Interface → ECLSController**
+   `{rearSideDanger: true | false}` 상태 반환
+
+5. **ECLSController → ChildLockState**
+   `getChildLockState()`
+
+6. **ChildLockState → ECLSController**
+   현재 상태 `ON | OFF` 반환
+
+7. **ECLSController → ChildLockState**
+   `setChildLockState(command)`
+   *(단, command = OFF && rearSideDanger = true 인 경우 수행되지 않음)*
+
+8. **ChildLockState → ECLSController**
+   ACK 반환
+
+9. **ECLSController → Rear Door Interface**
+   `applyChildLockStateToAllDoors(newState)`
+
+10. **Rear Door Interface → ECLSController**
+    ACK 반환
+
+11. **ECLSController → Cluster Interface**
+    `Display("차일드락 : ON | OFF")`
+
+12. **Cluster Interface → ECLSController**
+    `displayed` 반환
 
 ---
 
 ### 6) Alternative / Exception Scenario
 
-Alternative Scenario 1 - 동일 상태 재요청
-- Step 6에서 반환된 현재 상태와 요청 command가 동일한 경우
-- 상태 변경 없이 현재 상태 유지, 클러스터에 현재 상태만 재표시하고 종료
+#### Alternative Scenario 1 — 동일 상태 재요청
 
-Alternative Scenario 2 - 모두 제어
-- target = LEFT 또는 RIGHT 모두 
-- Step 7~10을 해당 도어에만 적용하고, 반대쪽 도어 상태는 유지
+Step 6에서 반환된 현재 상태와 요청 `command`가 동일한 경우, 상태 변경은 수행하지 않고 현재 상태만 클러스터에 재표시한 후 종료한다.
 
-Exception Scenario 1 - 후측방 위험 감지 시 해제 요청 무시
-- Step 4에서 rearSideDanger: true 이고 command = OFF 인 경우
-- 상태 변경 없이 ChildLock_ON 유지 (Self-loop)
-- Cluster Interface에 Display("후측방 위험 - 해제 불가") 안내 표시 후 종료
+---
 
-Exception Scenario 2 - 도어 모듈 통신/제어 오류
-- Step 9~10에서 Rear Door Interface로부터 오류 응답 수신 시
-- Cluster Interface에 Display("도어 모듈 오류 - 차일드락 적용 실패") 경고 표시
-- 진단 로그 기록
+#### Exception Scenario 1 — 후측방 위험 감지 시 해제 요청 무시
 
-Exception Scenario 3 - 클러스터 표시 불가
-- Step 11~12에서 Cluster Interface 응답 없거나 오류 시
-- 도어 상태 변경은 유지하되 진단 로그 기록
+Step 4에서 `rearSideDanger = true` 이고 `command = OFF` 인 경우:
+
+* 차일드락 상태는 ON을 유지한다. *(State self-loop)*
+* `Display("후측방 위험 - 차일드락 해제 불가")` 안내 표시 후 종료한다.
+
+---
+
+#### Exception Scenario 2 — 도어 모듈 통신/제어 오류
+
+Step 9~10에서 Rear Door Interface로부터 오류 응답을 수신한 경우:
+
+* `Display("도어 모듈 오류 - 차일드락 적용 실패")` 경고 표시
+* 진단 로그 기록
+
+---
+
+#### Exception Scenario 3 — 클러스터 표시 불가
+
+Step 11~12에서 Cluster Interface 응답이 없거나 오류 발생 시:
+
+* 차일드락 상태 변경은 유지한다.
+* 클러스터 표시 실패에 대한 진단 로그를 기록한다.
 
 ---
 
 ### 7) Postconditions (사후 조건)
 
-- 요청한 대상 도어(좌/우/전체)의 ChildLockState 가 command에 따라 ON 또는 OFF 로 설정된다.
-- Rear Door Interface 에 변경된 차일드락 상태가 반영된다.
-- Cluster Interface 에 현재 차일드락 상태가 표시된다.
+* 차량 후석 **ChildLockState**가 요청된 `command`에 따라 `ON` 또는 `OFF`로 설정된다.
+* 변경된 차일드락 상태가 모든 후석 도어 모듈에 반영된다.
+* 클러스터에 현재 차일드락 상태가 표시된다.
 
 ---
 
