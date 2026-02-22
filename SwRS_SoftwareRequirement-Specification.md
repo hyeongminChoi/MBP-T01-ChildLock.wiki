@@ -83,7 +83,7 @@ Exception Scenario 2 | 클러스터 표시 불가 → 기능은 유지하되 진
 
 ---
 
-### 2) 참여 요소 (Sequence Diagram 기준 명칭 통일)
+### 2) 참여 요소
 
 #### Actors
 
