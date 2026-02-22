@@ -66,6 +66,8 @@ Exception Scenario 2 | 클러스터 표시 불가 → 기능은 유지하되 진
 
 ## UC-6 충돌/에어백 전개 시 자동 해제(구조지원)
 
+<img width="1075" height="539" alt="image" src="https://github.com/user-attachments/assets/8d7b4b3a-5798-4e57-8543-79213a0afe2d" />
+
 # State Diagram
 <img width="1111" height="877" alt="image" src="https://github.com/user-attachments/assets/6f38c2e8-c778-48ac-a306-7d407344bcf5" />
 
