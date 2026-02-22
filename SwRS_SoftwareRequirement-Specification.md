@@ -64,9 +64,86 @@ Exception Scenario 2 | 클러스터 표시 불가 → 기능은 유지하되 진
 
 ## UC-2 내부 도어 개방 요청 처리(내부 손잡이)
 
-## UC-6 충돌/에어백 전개 시 자동 해제(구조지원)
+## UC-6. 충돌/에어백 전개 시 자동 해제(구조 지원)
 
 <img width="1075" height="539" alt="image" src="https://github.com/user-attachments/assets/8d7b4b3a-5798-4e57-8543-79213a0afe2d" />
+
+### 1) 개요
+충돌(Collision) 또는 에어백 전개(AirbagDeployed) 상황에서 후석 차일드락(실내 개방 차단)을 **자동으로 해제(OFF)** 하고, **실내 오픈을 override로 허용**하여 탑승자 탈출 및 구조를 지원한다.  
+또한 클러스터에 비상 상태를 표시하여 사용자/구조자의 인지를 돕는다.
+
+---
+
+### 2) 참여 요소(Sequence Diagram 기준 명칭 통일)
+Actors
+- **Rear Passenger**
+- **Vehicle Sensors**
+
+System Components
+- **Rear Door Interface** (boundary)
+- **ECLSController** (control)
+- **Vehicle State Interface** (boundary)
+- **ChildLockState** (entity)
+- **Cluster Interface** (boundary)
+
+---
+
+### 3) Preconditions (사전 조건)
+- 차일드락 시스템(ECLS)이 동작 중이며, `ChildLockState`는 **ON 또는 OFF** 상태일 수 있다.
+- `Vehicle Sensors`가 충돌/에어백 전개 이벤트를 감지할 수 있고, 해당 이벤트가 `Vehicle State Interface`로 전달 가능하다.
+
+---
+
+### 4) Trigger (트리거)
+- `Vehicle Sensors`가 **Collision / AirbagDeployed** 이벤트를 감지하여 시스템에 전달한다.
+
+---
+
+### 5) Main Flow (기본 흐름)
+> 아래 단계 번호는 시퀀스 다이어그램의 메시지 번호와 1:1로 매칭된다.
+
+1. **Vehicle Sensors → Vehicle State Interface**  
+   `CrashOrAirbagEvent(Collision / AirbagDeployed)` 전달
+
+2. **Vehicle State Interface → ECLSController**  
+   `onCrashOrAirbagEvent()`로 사고 이벤트 통지
+
+3. **ECLSController → ChildLockState**  
+   `getChildLockAll()`로 현재 차일드락 상태 조회
+
+4. **ChildLockState → ECLSController**  
+   현재 상태 `ON/OFF` 반환
+
+5. **ECLSController → ChildLockState**  
+   구조 지원을 위해 `setChildLockAll(OFF)` 강제 해제 요청
+
+6. **ChildLockState → ECLSController**  
+   해제 처리 완료 `ACK` 반환
+
+7. **ECLSController → Rear Door Interface**  
+   `AllowInnerOpen(override)` 요청 (실내 오픈 우회 허용)
+
+8. **Rear Door Interface → ECLSController**  
+   적용 완료 `ACK` 반환
+
+9. **ECLSController → Cluster Interface**  
+   `Display("비상 - 실내 개방 허용")` 표시 요청
+
+10. **Cluster Interface → ECLSController**  
+   표시 완료 `displayed` 반환
+
+11. **Rear Passenger → Rear Door Interface**  
+   탑승자 `InnerOpenRequest()` 수행
+
+12. **Rear Door Interface → Rear Passenger**  
+   `DoorOpensAllowed` 반환 (실내 오픈 허용)
+
+---
+
+### 6) Postconditions (사후 조건)
+- `ChildLockState`가 **OFF**로 설정된다.
+- 비상 상황에서 `Rear Door Interface`는 실내 오픈을 **override 허용 상태**로 처리한다.
+- `Cluster Interface`에 **"비상 - 실내 개방 허용"** 상태/경고가 표시된다.
 
 # State Diagram
 <img width="1111" height="877" alt="image" src="https://github.com/user-attachments/assets/6f38c2e8-c778-48ac-a306-7d407344bcf5" />
