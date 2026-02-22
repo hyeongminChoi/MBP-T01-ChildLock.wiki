@@ -74,11 +74,13 @@ Exception Scenario 2 | 클러스터 표시 불가 → 기능은 유지하되 진
 
 ## UC-1 차일드 락 설정/해제
 ### 1) 개요
+
 운전자가 운전석의 차일드락 제어 버튼(좌/우/일괄, ON/OFF)을 조작하면, ECLSController가 현재 차량 상태 및 후측방 위험 여부를 확인한 뒤 대상 도어의 차일드락 상태를 변경하고, 결과를 도어 모듈 및 클러스터에 반영·표시한다.
 
 ---
 
 ### 2) 참여 요소 (Sequence Diagram 기준 명칭 통일)
+
 Actors
 - Driver
 
@@ -101,11 +103,13 @@ System Components
 ---
 
 ### 4) Trigger (트리거)
+
 운전자가 운전석의 차일드락 버튼(좌/우 개별 또는 일괄, ON/OFF)을 조작하여 상태 변경을 요청한다.
 
 ---
 
 ### 5) Main Flow (기본 흐름)
+
 아래 단계 번호는 시퀀스 다이어그램의 메시지 번호와 1:1로 매칭된다.
 
 1. Driver → Driver Button Interface
@@ -137,6 +141,7 @@ Display("차일드락 [좌/우/전체] : ON | OFF") 상태 표시 요청
 ---
 
 ### 6) Alternative / Exception Scenario
+
 Alternative Scenario 1 - 동일 상태 재요청
 - Step 6에서 반환된 현재 상태와 요청 command가 동일한 경우
 - 상태 변경 없이 현재 상태 유지, 클러스터에 현재 상태만 재표시하고 종료
