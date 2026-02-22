@@ -36,27 +36,27 @@ Use Case Diagram입니다.
 -- | --
 UC-2 | 내부 도어 개방 요청 처리(뒷좌석 실내 손잡이)
 Brief description | 뒷좌석 승객의 실내 손잡이 오픈 요청 발생 시, 차일드 락 상태에 따라 도어 개방을 허용하거나 차단
-Pre-condition | 차량이 도어 제어 가능 상태컨트롤러 및 도어 모듈 정상도어 패널 LED 정상(상태 표시)클러스터 정상(오류/안내 문자 표시)
-Post-condition | 허용 시 도어 개방 / 차단 시 도어 닫힘 유지필요 시 클러스터에 차단 사유 안내 표시
+Pre-condition | 차량이 도어 제어 가능 상태<br>컨트롤러 및 도어 모듈 정상<br>도어 패널 LED 정상(상태 표시)<br>클러스터 정상(오류/안내 문자 표시)
+Post-condition | 필요 시 클러스터에 차단 사유 안내 표시
 Trigger | 뒷좌석 승객이 실내 손잡이를 당겨 도어 오픈 시도
 Main Success Scenario (MSS) | 1. 승객이 실내 손잡이 조작<br>2. 도어 모듈이 오픈 요청을 컨트롤러에 전달<br>3. 컨트롤러가 차일드 락 상태 확인<br>4. 차일드 락 OFF이면 도어 모듈에 개방 허용<br>5. 도어 모듈이 도어 개방 수행
 Alternative Scenario 1 | 차일드 락 ON이면 → 개방 차단 후 클러스터에 “차일드 락 활성” 안내 문자 표시
 Alternative Scenario 2 | 동일 요청이 반복될 경우(차단 상태 유지) → 상태 유지, 안내 표시만 수행
 Exception Scenario 1 | 도어 모듈 제어/통신 오류로 허용·차단 적용 불가 → 클러스터에 오류 문자 경고 표시
-Exception Scenario 2 | 클러스터 표시 불가 → 도어 제어는 수행하되 진단 로그 기록(선택)
+Exception Scenario 2 | 클러스터 표시 불가 → 도어 제어는 수행하되 진단 로그 기록
 
 구분 | 내용
 -- | --
-UC-6 | 충돌/에어백 전개 시 차일드 락 자동 해제(비상 오버라이드)
-Brief description | 충돌/에어백 전개 등 비상 이벤트 발생 시, 구조/탈출을 위해 차일드 락을 자동 해제(override) 하고 상태를 표시
-Pre-condition | Crash ECU(에어백/충돌 ECU)가 비상 이벤트 전송 가능컨트롤러가 비상 신호 수신 가능도어 모듈 제어 가능클러스터 정상(비상/오류 문자 표시)
-Post-condition | 비상 상태 동안 뒷좌석 도어는 실내에서 열 수 있는 상태(차일드락 해제)클러스터에 “EMERGENCY/자동 해제” 안내 표시
+UC-6 | 충돌/에어백 전개 시 차일드 락 자동 해제
+Brief description | 충돌/에어백 전개 등 비상 이벤트 발생 시, 구조/탈출을 위해 차일드 락을 자동 해제 하고 상태를 표시
+Pre-condition | Crash ECU(에어백/충돌 ECU)가 비상 이벤트 전송 가능<br>컨트롤러가 비상 신호 수신 가능<br>도어 모듈 제어 가능<br>클러스터 정상(비상/오류 문자 표시)
+Post-condition | 비상 상태 동안 뒷좌석 도어는 실내에서 열 수 있는 상태(차일드락 해제)<br>클러스터에 “EMERGENCY/자동 해제” 안내 표시
 Trigger | Crash ECU가 충돌 감지/에어백 전개 이벤트를 컨트롤러로 통지
-Main Success Scenario (MSS) | 1. Crash ECU가 비상 이벤트 전달<br>2. 컨트롤러가 비상(override) 상태로 전환<br>3. 컨트롤러가 도어 모듈에 차일드 락 자동 해제(OFF) 명령 전송/반영<br>4. (선택) 도어 잠금 해제 필요 시 도어락 시스템 연동 요청<br>5. 클러스터에 비상/자동 해제 문자 표시
+Main Success Scenario (MSS) | 1. Crash ECU가 비상 이벤트 전달<br>2. 컨트롤러가 비상 상태로 전환<br>3. 컨트롤러가 도어 모듈에 차일드 락 자동 해제(OFF) 명령 전송/반영<br>4. 클러스터에 비상/자동 해제 문자 표시
 Alternative Scenario 1 | 비상 해제 조건 충족 시(선택) → 기존 차일드 락 상태로 복귀 및 표시 갱신
 Alternative Scenario 2 | 좌/우 중 일부만 해제 성공 시 → 성공한 도어는 유지, 실패 도어는 오류 표시
 Exception Scenario 1 | 도어 모듈 통신/제어 오류로 자동 해제 적용 불가 → 클러스터에 오류 문자 경고 표시
-Exception Scenario 2 | 클러스터 표시 불가 → 기능은 유지하되 진단 로그 기록(선택)
+Exception Scenario 2 | 클러스터 표시 불가 → 기능은 유지하되 진단 로그 기록
 
 # Sequence Diagram(상세 시나리오까지)
 
