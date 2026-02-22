@@ -75,7 +75,9 @@ Exception Scenario 2 | 클러스터 표시 불가 → 기능은 유지하되 진
 ## UC-1 차일드 락 설정/해제
 ### 1) 개요
 운전자가 운전석의 차일드락 제어 버튼(좌/우/일괄, ON/OFF)을 조작하면, ECLSController가 현재 차량 상태 및 후측방 위험 여부를 확인한 뒤 대상 도어의 차일드락 상태를 변경하고, 결과를 도어 모듈 및 클러스터에 반영·표시한다.
+
 ---
+
 ### 2) 참여 요소 (Sequence Diagram 기준 명칭 통일)
 Actors
 - Driver
@@ -87,16 +89,22 @@ System Components
 - ChildLockState (entity)
 - Rear Door Interface (boundary)
 - Cluster Interface (boundary)
+
 ---
+
 ### 3) Preconditions (사전 조건)
 
 - 차량이 시스템 동작 가능 상태(전원 ON)이다.
 - 차일드락 ECU 및 도어 모듈이 정상 동작 중이다.
 - 클러스터 및 LED 표시 장치가 정상이다.
+
 ---
+
 ### 4) Trigger (트리거)
 운전자가 운전석의 차일드락 버튼(좌/우 개별 또는 일괄, ON/OFF)을 조작하여 상태 변경을 요청한다.
+
 ---
+
 ### 5) Main Flow (기본 흐름)
 아래 단계 번호는 시퀀스 다이어그램의 메시지 번호와 1:1로 매칭된다.
 
@@ -125,7 +133,9 @@ applyChildLockState(target, newState) 로 도어 모듈에 상태 반영
 Display("차일드락 [좌/우/전체] : ON | OFF") 상태 표시 요청
 12. Cluster Interface → ECLSController
 표시 완료 displayed 반환
+
 ---
+
 ### 6) Alternative / Exception Scenario
 Alternative Scenario 1 - 동일 상태 재요청
 - Step 6에서 반환된 현재 상태와 요청 command가 동일한 경우
@@ -148,12 +158,16 @@ Exception Scenario 2 - 도어 모듈 통신/제어 오류
 Exception Scenario 3 - 클러스터 표시 불가
 - Step 11~12에서 Cluster Interface 응답 없거나 오류 시
 - 도어 상태 변경은 유지하되 진단 로그 기록
+
 ---
+
 ### 7) Postconditions (사후 조건)
 
 - 요청한 대상 도어(좌/우/전체)의 ChildLockState 가 command에 따라 ON 또는 OFF 로 설정된다.
 - Rear Door Interface 에 변경된 차일드락 상태가 반영된다.
 - Cluster Interface 에 현재 차일드락 상태가 표시된다.
+
+---
 
 ## UC-2 내부 도어 개방 요청 처리(내부 손잡이)
 > (추가 예정)
