@@ -19,6 +19,8 @@ Use Case Diagram입니다.
 
 ## Usecase description
 
+### UC-1. 차일드 락 상태 변경(ON/OFF)
+
 | 구분 | 내용 |
 |---|---|
 | UC-1 | 차일드 락 상태 변경(ON/OFF) |
@@ -31,6 +33,10 @@ Use Case Diagram입니다.
 | Alternative Scenario 2 | 동일 상태 요청 시 상태 유지 후 표시 |
 | Exception Scenario 1 | 후측방 위험 감지 시 해제 요청 무시 및 안내 표시 |
 | Exception Scenario 2 | 표시 장치 오류 시 고장 경고 표시 |
+
+---
+
+### UC-2. 내부 도어 개방 요청 처리(뒷좌석 실내 손잡이)
 
 구분 | 내용
 -- | --
@@ -45,6 +51,10 @@ Alternative Scenario 2 | 동일 요청이 반복될 경우(차단 상태 유지)
 Exception Scenario 1 | 도어 모듈 제어/통신 오류로 허용·차단 적용 불가 → 클러스터에 오류 문자 경고 표시
 Exception Scenario 2 | 클러스터 표시 불가 → 도어 제어는 수행하되 진단 로그 기록
 
+---
+
+### UC-6. 충돌/에어백 전개 시 차일드 락 자동 해제
+
 구분 | 내용
 -- | --
 UC-6 | 충돌/에어백 전개 시 차일드 락 자동 해제
@@ -58,11 +68,15 @@ Alternative Scenario 2 | 좌/우 중 일부만 해제 성공 시 → 성공한 �
 Exception Scenario 1 | 도어 모듈 통신/제어 오류로 자동 해제 적용 불가 → 클러스터에 오류 문자 경고 표시
 Exception Scenario 2 | 클러스터 표시 불가 → 기능은 유지하되 진단 로그 기록
 
+---
+
 # Sequence Diagram(상세 시나리오까지)
 
 ## UC-1 차일드 락 설정/해제
+> (추가 예정)
 
 ## UC-2 내부 도어 개방 요청 처리(내부 손잡이)
+> (추가 예정)
 
 ## UC-6. 충돌/에어백 전개 시 자동 해제(구조 지원)
 
