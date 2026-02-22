@@ -1,8 +1,8 @@
-# Usecase Diagram
+# 1. Usecase Diagram
 
 <img width="1083" height="761" alt="image" src="https://github.com/user-attachments/assets/b6c9e6f5-273c-4837-b144-a4949e70875f" />
 
-## Use Case Diagram (시스템 기능 범위) 설명
+## 1.1 Use Case Diagram (시스템 기능 범위) 설명
 이 그림은 전자식 차일드락 시스템이 어떤 기능을 제공하고, 누가 사용하는지를 보여주는 
 Use Case Diagram입니다.
 가운데 사각형이 차일드락 시스템이고, 왼쪽은 사람, 오른쪽은 연동되는 차량 시스템들입니
@@ -17,9 +17,9 @@ Use Case Diagram입니다.
 또한 차량 시스템과 연동된 기능으로 UC-6 충돌/에어백 전개 시 자동 해제, UC-7 후측방 
 위험 시 해제 요청 무시가 있습니다
 
-## Usecase description
+## 1.2 Usecase description
 
-### UC-1. 차일드 락 상태 변경(ON/OFF)
+### 1.2.1 UC-1. 차일드 락 상태 변경(ON/OFF)
 
 | 구분 | 내용 |
 |---|---|
@@ -36,7 +36,7 @@ Use Case Diagram입니다.
 
 ---
 
-### UC-2. 내부 도어 개방 요청 처리(뒷좌석 실내 손잡이)
+### 1.2.2 UC-2. 내부 도어 개방 요청 처리(뒷좌석 실내 손잡이)
 
 구분 | 내용
 -- | --
@@ -53,7 +53,7 @@ Exception Scenario 2 | 클러스터 표시 불가 → 도어 제어는 수행하
 
 ---
 
-### UC-6. 충돌/에어백 전개 시 차일드 락 자동 해제
+### 1.2.3 UC-6. 충돌/에어백 전개 시 차일드 락 자동 해제
 
 구분 | 내용
 -- | --
@@ -70,22 +70,22 @@ Exception Scenario 2 | 클러스터 표시 불가 → 기능은 유지하되 진
 
 ---
 
-# Sequence Diagram(상세 시나리오까지)
+# 2. Sequence Diagram(상세 시나리오까지)
 
-## UC-1. 차일드 락 설정/해제
+## 2.1 UC-1. 차일드 락 설정/해제
 
 <img width="1111" height="803" alt="UC-1 ChildLockSetting drawio" src="https://github.com/user-attachments/assets/9c490853-3923-4f05-bc67-bbe275da524e" />
 
 ---
 
-### 1) 개요
+### 2.1.1 개요
 
 운전자가 운전석의 차일드락 제어 버튼(ON/OFF)을 조작하면, ECLSController가 현재 차량 상태 및 후측방 위험 여부를 확인한 뒤 후석 도어 차일드락 상태를 변경하고, 그 결과를 도어 모듈과 클러스터에 반영·표시한다.
 차일드락은 차량 후석 전체에 대해 단일 상태로 관리되며, 내부 손잡이 개방 가능 여부를 제어한다.
 
 ---
 
-### 2) 참여 요소
+### 2.1.2 참여 요소
 
 #### Actors
 
@@ -102,7 +102,7 @@ Exception Scenario 2 | 클러스터 표시 불가 → 기능은 유지하되 진
 
 ---
 
-### 3) Preconditions (사전 조건)
+### 2.1.3 Preconditions (사전 조건)
 
 * 차량 전원이 ON이며 시스템 동작 가능 상태이다.
 * 차일드락 ECU 및 도어 모듈이 정상 동작 중이다.
@@ -110,13 +110,13 @@ Exception Scenario 2 | 클러스터 표시 불가 → 기능은 유지하되 진
 
 ---
 
-### 4) Trigger (트리거)
+### 2.1.4 Trigger (트리거)
 
 운전자가 운전석의 차일드락 버튼을 조작하여 상태 변경(ON 또는 OFF)을 요청한다.
 
 ---
 
-### 5) Main Flow (기본 흐름)
+### 2.1.5 Main Flow (기본 흐름)
 
 아래 단계 번호는 시퀀스 다이어그램의 메시지 번호와 1:1로 매칭된다.
 
@@ -159,7 +159,7 @@ Exception Scenario 2 | 클러스터 표시 불가 → 기능은 유지하되 진
 
 ---
 
-### 6) Alternative / Exception Scenario
+### 2.1.6 Alternative / Exception Scenario
 
 #### Alternative Scenario 1 — 동일 상태 재요청
 
@@ -194,7 +194,7 @@ Step 11~12에서 Cluster Interface 응답이 없거나 오류 발생 시:
 
 ---
 
-### 7) Postconditions (사후 조건)
+### 2.1.7 Postconditions (사후 조건)
 
 * 차량 후석 **ChildLockState**가 요청된 `command`에 따라 `ON` 또는 `OFF`로 설정된다.
 * 변경된 차일드락 상태가 모든 후석 도어 모듈에 반영된다.
@@ -202,20 +202,20 @@ Step 11~12에서 Cluster Interface 응답이 없거나 오류 발생 시:
 
 ---
 
-## UC-2 내부 도어 개방 요청 처리(내부 손잡이)
+## 2.2 UC-2 내부 도어 개방 요청 처리(내부 손잡이)
 > (추가 예정)
 
-## UC-6. 충돌/에어백 전개 시 자동 해제(구조 지원)
+## 2.3 UC-6. 충돌/에어백 전개 시 자동 해제(구조 지원)
 
 <img width="1075" height="539" alt="image" src="https://github.com/user-attachments/assets/8d7b4b3a-5798-4e57-8543-79213a0afe2d" />
 
-### 1) 개요
+### 2.3.1 개요
 충돌(Collision) 또는 에어백 전개(AirbagDeployed) 상황에서 후석 차일드락(실내 개방 차단)을 **자동으로 해제(OFF)** 하고, **실내 오픈을 override로 허용**하여 탑승자 탈출 및 구조를 지원한다.  
 또한 클러스터에 비상 상태를 표시하여 사용자/구조자의 인지를 돕는다.
 
 ---
 
-### 2) 참여 요소(Sequence Diagram 기준 명칭 통일)
+### 2.3.2 참여 요소(Sequence Diagram 기준 명칭 통일)
 Actors
 - **Rear Passenger**
 - **Vehicle Sensors**
@@ -229,18 +229,18 @@ System Components
 
 ---
 
-### 3) Preconditions (사전 조건)
+### 2.3.3 Preconditions (사전 조건)
 - 차일드락 시스템(ECLS)이 동작 중이며, `ChildLockState`는 **ON 또는 OFF** 상태일 수 있다.
 - `Vehicle Sensors`가 충돌/에어백 전개 이벤트를 감지할 수 있고, 해당 이벤트가 `Vehicle State Interface`로 전달 가능하다.
 
 ---
 
-### 4) Trigger (트리거)
+### 2.3.4 Trigger (트리거)
 - `Vehicle Sensors`가 **Collision / AirbagDeployed** 이벤트를 감지하여 시스템에 전달한다.
 
 ---
 
-### 5) Main Flow (기본 흐름)
+### 2.3.5 Main Flow (기본 흐름)
 > 아래 단계 번호는 시퀀스 다이어그램의 메시지 번호와 1:1로 매칭된다.
 
 1. **Vehicle Sensors → Vehicle State Interface**  
@@ -281,12 +281,12 @@ System Components
 
 ---
 
-### 6) Postconditions (사후 조건)
+### 2.3.6 Postconditions (사후 조건)
 - `ChildLockState`가 **OFF**로 설정된다.
 - 비상 상황에서 `Rear Door Interface`는 실내 오픈을 **override 허용 상태**로 처리한다.
 - `Cluster Interface`에 **"비상 - 실내 개방 허용"** 상태/경고가 표시된다.
 
-# State Diagram
+# 3. State Diagram
 <img width="1111" height="877" alt="image" src="https://github.com/user-attachments/assets/6f38c2e8-c778-48ac-a306-7d407344bcf5" />
 
 State Diagram (차일드락 시스템 전체 상태) 설명
