@@ -2,7 +2,7 @@
 
 정의: 어린아이가 주행 중 뒷좌석에서 문을 열어 발생하는 사고를 방지하기 위해, 안쪽에서는 문이 열리지 않고 밖에서만 열 수 있게 하는 안전장치
 
-## **종류**
+## 1. 종류
 
 **기계식 차일드락**: 기계식 걸쇠 구조, 뒷좌석 도어 측면에 레버를 이동하거나 열쇠구멍에 넣고 돌리는 방식으로 잠금을 설정
 
@@ -13,7 +13,7 @@
 
 <img width="291" height="177" alt="스크린샷 2026-02-08 153539" src="https://github.com/user-attachments/assets/5841dc75-f738-4b7e-8bac-cf43849fe84d" />
 
-## **필수기능**
+## 2. 필수기능
 
 - **내부 문 개방 방지**
   - Child Lock On시 뒷자석 내부 손잡이로 문 열기 불가
@@ -33,9 +33,9 @@
         항상 동일하게 동작해야 하며,  
         상태 변경이 발생할 경우 운전자에게 명확히 안내되어야 한다.
 
-## **제조사 별 차일드락**
+## 3. 제조사 별 차일드락
 
-[**현대자동차**](https://ownersmanual.hyundai.com/full_webhelp/MX5/2024/ko_KR/id235QD0J04E9.html)
+### 3.1 [**현대자동차**](https://ownersmanual.hyundai.com/full_webhelp/MX5/2024/ko_KR/id235QD0J04E9.html)
 
 **명칭**: 전자식 차일드 락
 
@@ -57,7 +57,7 @@
 - 안전 하차 보조 시스템은 차량이 정차한 후에 후측방에서 접근하는 차량이 감지되면 운전자가 차일드 락 버튼을 눌러도 차일드 락이 해제되지 않도록 하여 뒷좌석 탑승자가 도어를 여는 것을 방지하는 시스템입니다.
 - 윈도우 락과 차일드 락 동시에 적용.
 
-[**테슬라**](https://www.tesla.com/ownersmanual/modely/en_us/GUID-7A32EC01-A17E-42CC-A15B-2E0A39FD07AB.html#D1E780) **/ 모델Y**
+### 3.2 [**테슬라**](https://www.tesla.com/ownersmanual/modely/en_us/GUID-7A32EC01-A17E-42CC-A15B-2E0A39FD07AB.html#D1E780) **/ 모델Y**
 
 **명칭**: Child Locks
 
@@ -70,7 +70,7 @@
 
 **특징**: 뒷문 각각 개별로 설정 가능하고, 시트 잠금까지 가능함.
 
-[**벤츠**](https://www.mercedes-benz.com.au/passengercars/services/manuals.html/s-class-sedan-2025-08-w223-mbux/child-safety-locks/activatingdeactivating-the-child-safety-lock-for-the-rear-doors) **/ S클래스 세단 25년 8월**
+### 3.3 [**벤츠**](https://www.mercedes-benz.com.au/passengercars/services/manuals.html/s-class-sedan-2025-08-w223-mbux/child-safety-locks/activatingdeactivating-the-child-safety-lock-for-the-rear-doors) **/ S클래스 세단 25년 8월**
 
 <img width="637" height="244" alt="스크린샷 2026-02-08 153551" src="https://github.com/user-attachments/assets/2d5b67fe-d9ee-41e0-bf3a-eda6a594c5cf" />
 
@@ -84,7 +84,7 @@
 
 **특징**: 기계식 차일드락 사용, 차일드락 활성화 시 키 불필요.
 
-[**폭스바겐**](https://www.volkswagen.com.pa/idhub/content/dam/onehub_pkw/importers/pa/manuales/25A.5L1.NIV.20%20-%20Manual%20de%20instrucoes.pdf?utm_source=chatgpt.com) **/ 55 Page**
+### 3.4 [**폭스바겐**](https://www.volkswagen.com.pa/idhub/content/dam/onehub_pkw/importers/pa/manuales/25A.5L1.NIV.20%20-%20Manual%20de%20instrucoes.pdf?utm_source=chatgpt.com) **/ 55 Page**
 
 **명칭**: Childproof lock
 
@@ -97,7 +97,7 @@
 
 **특징**: 기계식 차일드 락 사용, 차일드락 활성화 시 키 필요.
 
-## **사용자 니즈 대표 시나리오**
+## 4. **사용자 니즈 대표 시나리오**
 
 **시나리오 1. 주행 중 어린이의 우발적 문 개방 방지 (기본 사용 시나리오)**
 
@@ -166,7 +166,7 @@
 - 위험 상황 해소 전까지 차일드 락 상태 유지
 - 안전 하차 보조 시스템과 차일드 락 기능의 연동을 통해 뒷좌석 도어 개방을 사전 차단
 
-## **기존 시스템 한계점 및 개선 사항**
+## 5. **기존 시스템 한계점 및 개선 사항**
 
 **기계식 차일드 락의 문제점**
 
