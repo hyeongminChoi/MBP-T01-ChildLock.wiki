@@ -74,6 +74,8 @@ Exception Scenario 2 | 클러스터 표시 불가 → 기능은 유지하되 진
 
 ## UC-1. 차일드 락 설정/해제
 
+<img width="1111" height="803" alt="UC-1 ChildLockSetting drawio" src="https://github.com/user-attachments/assets/9c490853-3923-4f05-bc67-bbe275da524e" />
+
 ---
 
 ### 1) 개요
