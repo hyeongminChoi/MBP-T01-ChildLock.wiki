@@ -203,7 +203,44 @@ Step 11~12에서 Cluster Interface 응답이 없거나 오류 발생 시:
 ---
 
 ## 2.2 UC-2 내부 도어 개방 요청 처리(내부 손잡이)
-> (추가 예정)
+<img width="847" height="758" alt="화면 캡처 2026-02-22 193948" src="https://github.com/user-attachments/assets/63d88a66-f2b4-45e8-b909-61aada052d50" />
+
+### 2.2.1 개요
+본 Use Case는 후석 승객의 내부 손잡이 개방 요청에 대해 전자식 차일드락(ECLS)이 센서 이벤트 및 차량 비상 상태를 고려하여 도어 개방을 허용하거나 차단하는 과정을 정의한다. 좌·우 도어 구분은 적용하지 않으며(No L/R), 에어백 전개 시에는 구조 지원을 위해 차일드락을 해제한다.
+
+### 2.2.2 참여 요소 (Sequence Diagram 기준 명칭 통일)
+- Actor
+  - Rear Passenger
+  - Vehicle Sensors
+- Interface
+  - Rear Door Interface
+  - Vehicle State Interface
+  - Cluster Interface
+- Controller
+  - ECLSController
+- Entity
+  - ChildLockState
+
+### 2.2.3 Preconditions (사전 조건)
+- ECLSController 및 ChildLockState가 정상 동작 상태이다.
+- Vehicle Sensors 이벤트가 Vehicle State Interface를 통해 전달 가능하다.
+- Rear Door Interface는 내부 손잡이 입력을 수신할 수 있다.
+
+### 2.2.4 Trigger (트리거)
+- 후측 장애물 접근 감지
+- 에어백 전개 감지
+- 내부 손잡이 조작
+
+### 2.2.5 Main Flow (기본 흐름)
+1. 후측 장애물 접근이 감지되면 ChildLock을 ON으로 설정하고 도어패널에 ON/OFF 상태를 표시한다.
+2. 에어백 전개 시 Emergency 상태를 설정하고 ChildLock을 OFF로 해제하며 클러스터에 Emergency를 표시한다.
+3. 내부 손잡이 개방 요청 시 Emergency 상태를 우선 확인한다.
+4. Emergency 상태인 경우 차일드락을 무시하고 도어 개방을 허용한다.
+5. Emergency가 아닌 경우 ChildLock 상태에 따라 도어 개방을 허용하거나 차단한다.
+
+### 2.2.6 Postconditions (사후 조건)
+- Emergency 상태에서는 도어 개방이 허용되고 클러스터에 Emergency가 표시된다.
+- 일반 상태에서는 ChildLock ON/OFF에 따라 도어 개방이 허용 또는 차단되며 도어패널에는 ON/OFF 상태만 표시된다.
 
 ## 2.3 UC-6. 충돌/에어백 전개 시 자동 해제(구조 지원)
 
