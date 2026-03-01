@@ -321,6 +321,135 @@ System Components
 - 비상 상황에서 `Rear Door Interface`는 실내 오픈을 **override 허용 상태**로 처리한다.
 - `Cluster Interface`에 **"비상 - 실내 개방 허용"** 상태/경고가 표시된다.
 
+## 2.4 UC-7. 후측방 위험 시 해제 요청 무시/보류(안전 하차 방지)
+
+<img width="940" height="790" alt="UC7" src="https://github.com/user-attachments/assets/cf6db30d-6d85-4ccc-ada6-ceb4969ec388" />
+<img width="938" height="796" alt="RCTALOSS" src="https://github.com/user-attachments/assets/fa94911b-5cf8-4b55-8a64-ec1f275f61f1" />
+
+---
+
+### 2.4.1 개요
+
+뒷좌석 승객이 실내 손잡이로 도어 개방을 시도하면, ECLSController는 RCTA 기반 후측방 위험 여부를 확인한 뒤 위험 상황에서는 도어 개방 요청을 무시/보류하여 차단한다.
+후측방 위험이 없을 경우에는 현재 차일드락 상태(ON/OFF)에 따라 실내 개방을 허용하거나 차단한다.
+또한 RCTA 신호 유실/감지 불가 상황에서는 RCTA Interface에서 fail-safe로 rearSideDanger=TRUE 처리하여 도어 개방을 차단하고, 그 사유를 클러스터에 표시한다.
+
+---
+
+### 2.4.2 참여 요소
+
+#### Actors
+* **Rear Passenger**
+
+#### System Components
+* **Rear Door Interface** *(boundary)*
+* **ECLSController** *(control)*
+* **RCTA Interface** *(boundary)*
+* **ChildLockState** *(entity)*
+* **Cluster Interface** *(boundary)*
+
+---
+
+### 2.4.3 Preconditions (사전 조건)
+* 차량 전원이 ON이며 시스템 동작 가능 상태이다.
+* 차일드락 시스템(ECLS)이 동작 중이며, `ChildLockState`는 **ON 또는 OFF** 상태일 수 있다.
+* 후측방 위험 감지 시스템(RCTA) 상태 정보가 수신 가능한 상태이다.  
+  *(단, 수신 불가/유실 시 RCTA Interface는 fail-safe 정책을 적용할 수 있다.)*
+* Rear Door Interface 및 Cluster Interface는 정상 동작 중이다.
+
+---
+
+### 2.4.4 Trigger (트리거)
+Rear Passenger가 뒷좌석 실내 손잡이를 당겨 도어 개방을 요청한다.
+
+---
+
+### 2.4.5 Main Flow (기본 흐름)
+아래 단계 번호는 시퀀스 다이어그램의 메시지 번호와 1:1로 매칭된다.
+
+1. **Rear Passenger → Rear Door Interface**  
+   `pullInsideHandle()`
+
+2. **Rear Door Interface → ECLSController**  
+   `openRequest()`
+
+3. **ECLSController → RCTA Interface**  
+   `getRearSideDanger()`
+
+4. **RCTA Interface → ECLSController**  
+   `rearSideDanger(TRUE | FALSE)` 반환
+
+5. **[rearSideDanger == TRUE] ECLSController → Rear Door Interface**  
+   `blockOpen()` *(해제/개방 요청 무시/보류)*
+
+6. **Rear Door Interface → Rear Passenger**  
+   `blocked` 반환
+
+7. **ECLSController → Cluster Interface**  
+   `displayWarning("Rear-side danger detected. Door opening blocked.")`
+
+---
+
+### 2.4.6 Alternative / Exception Scenario
+
+#### Alternative Scenario 1 — 후측방 위험 없음 + 차일드락 ON 상태
+Step 4에서 `rearSideDanger = FALSE` 인 경우, ECLSController는 차일드락 상태를 확인한다.  
+Step 5~7은 아래 흐름으로 대체된다.
+
+A1-1. **ECLSController → ChildLockState**  
+`getChildLock()`
+
+A1-2. **ChildLockState → ECLSController**  
+`childLock(ON | OFF)` 반환
+
+A1-3. **[childLock == ON] ECLSController → Rear Door Interface**  
+`blockOpen()`
+
+A1-4. **Rear Door Interface → Rear Passenger**  
+`blocked` 반환
+
+A1-5. **ECLSController → Cluster Interface**  
+`displayInfo("차일드락 ON 상태. 도어 개방 차단")`
+
+---
+
+#### Alternative Scenario 2 — 후측방 위험 없음 + 차일드락 OFF 상태
+Alternative Scenario 1의 Step A1-2에서 `childLock == OFF` 인 경우:
+
+A2-1. **ECLSController → Rear Door Interface**  
+`allowOpen()`
+
+A2-2. **Rear Door Interface → Rear Passenger**  
+`allowed` 반환
+
+A2-3. **ECLSController → Cluster Interface**  
+`displayInfo("Safe to open.")`
+
+---
+
+#### Exception Scenario 1 — RCTA 신호 유실/감지 불가 시 Fail-safe 차단
+Step 3에서 RCTA 신호 유실/timeout/감지 불가가 발생한 경우, `RCTA Interface`는 fail-safe 정책을 적용한다.
+
+E1-1. **[RCTA signal lost / timeout detected in RCTA] RCTA Interface**  
+`rearSideDanger := TRUE`로 처리 *(fail-safe)*
+
+E1-2. **RCTA Interface → ECLSController**  
+`rearSideDanger(TRUE)` 반환
+
+E1-3. 이후 흐름은 Main Flow Step 5~7과 동일하게 수행된다(도어 개방 차단).
+
+E1-4. *(필요 시)* **ECLSController → Cluster Interface**  
+`displayFault("RCTA signal lost. Door opening blocked.")`
+
+---
+
+### 2.4.7 Postconditions (사후 조건)
+* `rearSideDanger == TRUE` 또는 RCTA fail-safe가 적용된 경우, 도어 개방 요청은 차단된다(`blockOpen()`, `blocked`).
+* `rearSideDanger == FALSE`인 경우, `ChildLockState`에 따라 도어 개방 허용 여부가 결정된다.  
+  - `childLock == ON`이면 차단  
+  - `childLock == OFF`이면 허용
+* 클러스터에 현재 차단/허용 사유가 표시된다.
+
 # 3. State Diagram
 <img width="1111" height="877" alt="image" src="https://github.com/user-attachments/assets/6f38c2e8-c778-48ac-a306-7d407344bcf5" />
 
