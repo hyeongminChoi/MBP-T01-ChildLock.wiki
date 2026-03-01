@@ -74,7 +74,7 @@ Exception Scenario 2 | 클러스터 표시 불가 → 기능은 유지하되 진
 
 ## 2.1 UC-1. 차일드 락 설정/해제
 
-<img width="1111" height="803" alt="UC-1 ChildLockSetting drawio" src="https://github.com/user-attachments/assets/9c490853-3923-4f05-bc67-bbe275da524e" />
+<img width="1247" height="999" alt="uc1-childlock_onoff drawio" src="https://github.com/user-attachments/assets/094b4549-afdc-4334-9478-f721fc6790df" />
 
 ---
 
@@ -85,17 +85,18 @@ Exception Scenario 2 | 클러스터 표시 불가 → 기능은 유지하되 진
 
 ---
 
+---
+
 ### 2.1.2 참여 요소
 
 #### Actors
-
 * **Driver**
 
 #### System Components
-
 * **Driver Button Interface** *(boundary)*
 * **ECLSController** *(control)*
 * **Vehicle State Interface** *(boundary)*
+* **RCTA Interface** *(boundary)*
 * **ChildLockState** *(entity)*
 * **Rear Door Interface** *(boundary)*
 * **Cluster Interface** *(boundary)*
@@ -103,58 +104,50 @@ Exception Scenario 2 | 클러스터 표시 불가 → 기능은 유지하되 진
 ---
 
 ### 2.1.3 Preconditions (사전 조건)
-
 * 차량 전원이 ON이며 시스템 동작 가능 상태이다.
 * 차일드락 ECU 및 도어 모듈이 정상 동작 중이다.
 * 클러스터 및 도어 패널 LED 표시 장치가 정상이다.
+* 차량 속도 정보(Vehicle Speed)가 수신 가능한 상태이다.
+* 후측방 위험 감지 시스템(RCTA) 상태 정보가 수신 가능한 상태이다.
 
 ---
 
 ### 2.1.4 Trigger (트리거)
-
 운전자가 운전석의 차일드락 버튼을 조작하여 상태 변경(ON 또는 OFF)을 요청한다.
 
 ---
 
 ### 2.1.5 Main Flow (기본 흐름)
-
 아래 단계 번호는 시퀀스 다이어그램의 메시지 번호와 1:1로 매칭된다.
 
 1. **Driver → Driver Button Interface**
    `ChildLockButtonPressed(command: ON | OFF)`
-
 2. **Driver Button Interface → ECLSController**
    `onButtonEvent(command)`
-
 3. **ECLSController → Vehicle State Interface**
-   `getVehicleState()` (후측방 위험 여부 포함)
-
+   `getVehicleState()`
 4. **Vehicle State Interface → ECLSController**
-   `{rearSideDanger: true | false}` 상태 반환
-
-5. **ECLSController → ChildLockState**
-   `getChildLockState()`
-
-6. **ChildLockState → ECLSController**
-   현재 상태 `ON | OFF` 반환
-
+   `vehicleState{speedKmh}` 반환
+5. **ECLSController → RCTA Interface**
+   `getRearApproachStatus()`
+6. **RCTA Interface → ECLSController**
+   `rctaStatus` 반환
 7. **ECLSController → ChildLockState**
-   `setChildLockState(command)`
-   *(단, command = OFF && rearSideDanger = true 인 경우 수행되지 않음)*
-
+   `getChildLockState()`
 8. **ChildLockState → ECLSController**
-   ACK 반환
-
-9. **ECLSController → Rear Door Interface**
-   `applyChildLockStateToAllDoors(newState)`
-
-10. **Rear Door Interface → ECLSController**
+   현재 상태 `ON | OFF` 반환
+9. **ECLSController → ChildLockState**
+   `setChildLockState(command)`
+   *(단, 아래 Exception Scenario 조건에 해당하는 경우 수행되지 않음)*
+10. **ChildLockState → ECLSController**
     ACK 반환
-
-11. **ECLSController → Cluster Interface**
+11. **ECLSController → Rear Door Interface**
+    `applyChildLockStateToAllDoors(newState)`
+12. **Rear Door Interface → ECLSController**
+    ACK 반환
+13. **ECLSController → Cluster Interface**
     `Display("차일드락 : ON | OFF")`
-
-12. **Cluster Interface → ECLSController**
+14. **Cluster Interface → ECLSController**
     `displayed` 반환
 
 ---
@@ -162,43 +155,50 @@ Exception Scenario 2 | 클러스터 표시 불가 → 기능은 유지하되 진
 ### 2.1.6 Alternative / Exception Scenario
 
 #### Alternative Scenario 1 — 동일 상태 재요청
-
-Step 6에서 반환된 현재 상태와 요청 `command`가 동일한 경우, 상태 변경은 수행하지 않고 현재 상태만 클러스터에 재표시한 후 종료한다.
+Step 8에서 반환된 현재 상태와 요청 `command`가 동일한 경우, 상태 변경은 수행하지 않고 현재 상태만 클러스터에 재표시한 후 종료한다.
 
 ---
 
-#### Exception Scenario 1 — 후측방 위험 감지 시 해제 요청 무시
+#### Exception Scenario 1 — 주행 중 해제 요청 차단
+Step 4에서 `speedKmh > 3` 이고 `command = OFF` 인 경우:
+* 차일드락 상태는 ON을 유지한다. *(State self-loop)*
+* `Display("주행 중 - 차일드락 해제 불가")` 안내 표시 후 종료한다.
 
-Step 4에서 `rearSideDanger = true` 이고 `command = OFF` 인 경우:
+---
 
+#### Exception Scenario 2 — 후측방 위험 감지 시 해제 요청 무시
+Step 6에서 `rctaStatus = Active` 이고 `command = OFF` 인 경우:
 * 차일드락 상태는 ON을 유지한다. *(State self-loop)*
 * `Display("후측방 위험 - 차일드락 해제 불가")` 안내 표시 후 종료한다.
 
 ---
 
-#### Exception Scenario 2 — 도어 모듈 통신/제어 오류
+#### Exception Scenario 3 — 후측방 감지 불가 시 해제 요청 차단
+Step 6에서 `rctaStatus = Invalid` 이고 `command = OFF` 인 경우:
+* 차일드락 상태는 ON을 유지한다. *(State self-loop)*
+* `Display("후측방 감지 불가 - 차일드락 해제 불가")` 안내 표시 후 종료한다.
 
-Step 9~10에서 Rear Door Interface로부터 오류 응답을 수신한 경우:
+---
 
+#### Exception Scenario 4 — 도어 모듈 통신/제어 오류
+Step 11~12에서 Rear Door Interface로부터 오류 응답을 수신한 경우:
 * `Display("도어 모듈 오류 - 차일드락 적용 실패")` 경고 표시
 * 진단 로그 기록
 
 ---
 
-#### Exception Scenario 3 — 클러스터 표시 불가
-
-Step 11~12에서 Cluster Interface 응답이 없거나 오류 발생 시:
-
+#### Exception Scenario 5 — 클러스터 표시 불가
+Step 13~14에서 Cluster Interface 응답이 없거나 오류 발생 시:
 * 차일드락 상태 변경은 유지한다.
 * 클러스터 표시 실패에 대한 진단 로그를 기록한다.
 
 ---
 
 ### 2.1.7 Postconditions (사후 조건)
-
 * 차량 후석 **ChildLockState**가 요청된 `command`에 따라 `ON` 또는 `OFF`로 설정된다.
 * 변경된 차일드락 상태가 모든 후석 도어 모듈에 반영된다.
 * 클러스터에 현재 차일드락 상태가 표시된다.
+* 안전 조건(속도, RCTA) 미충족 시 상태 변경 없이 유지되며, 차단 사유가 클러스터에 표시된다.
 
 ---
 
