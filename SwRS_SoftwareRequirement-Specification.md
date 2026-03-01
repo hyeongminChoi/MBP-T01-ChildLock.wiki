@@ -200,45 +200,147 @@ Step 13~14에서 Cluster Interface 응답이 없거나 오류 발생 시:
 
 ---
 
-## 2.2 UC-2 내부 도어 개방 요청 처리(내부 손잡이)
-<img width="847" height="758" alt="화면 캡처 2026-02-22 193948" src="https://github.com/user-attachments/assets/63d88a66-f2b4-45e8-b909-61aada052d50" />
+## **2.2 UC-2 내부 도어 개방 요청 처리 (Inside Handle Open Request)**
+<img width="1163" height="717" alt="1" src="https://github.com/user-attachments/assets/4319a29c-a780-4bf9-bfb2-53032e04f687" />
+<img width="1157" height="483" alt="2" src="https://github.com/user-attachments/assets/9b50c717-100a-4e9e-be22-9bd74dbb0163" />
+<img width="1160" height="740" alt="3" src="https://github.com/user-attachments/assets/6800bc87-5b6f-4b80-b0a0-31b18ee576a7" />
 
-### 2.2.1 개요
-본 Use Case는 후석 승객의 내부 손잡이 개방 요청에 대해 전자식 차일드락(ECLS)이 센서 이벤트 및 차량 비상 상태를 고려하여 도어 개방을 허용하거나 차단하는 과정을 정의한다. 좌·우 도어 구분은 적용하지 않으며(No L/R), 에어백 전개 시에는 구조 지원을 위해 차일드락을 해제한다.
+---
 
-### 2.2.2 참여 요소 (Sequence Diagram 기준 명칭 통일)
-- Actor
-  - Rear Passenger
-  - Vehicle Sensors
-- Interface
-  - Rear Door Interface
-  - Vehicle State Interface
-  - Cluster Interface
-- Controller
-  - ECLSController
-- Entity
-  - ChildLockState
+### **2.2.1 개요**
 
-### 2.2.3 Preconditions (사전 조건)
-- ECLSController 및 ChildLockState가 정상 동작 상태이다.
-- Vehicle Sensors 이벤트가 Vehicle State Interface를 통해 전달 가능하다.
-- Rear Door Interface는 내부 손잡이 입력을 수신할 수 있다.
+본 Use Case는 차량 내부 손잡이(Inside Handle) 조작 시 발생하는 도어 개방 요청을 처리하는 기능을 정의한다.  
+ECLSController는 **Emergency 상태** 및 **ChildLock 상태**를 기준으로 도어 개방을 **허용(Allow)** 또는 **차단(Block)**한다.
 
-### 2.2.4 Trigger (트리거)
-- 후측 장애물 접근 감지
-- 에어백 전개 감지
-- 내부 손잡이 조작
+또한, 제어기 전원 갑작스런 차단 또는 전원 불안정(Brownout) 상황에서도 도어 잠금/해제 상태가 불명확해지지 않도록,  
+**ChildLock 및 Emergency 상태를 NVM에 즉시 저장하고 복전 시 복원하는 Fail-safe 메커니즘**을 포함한다.
 
-### 2.2.5 Main Flow (기본 흐름)
-1. 후측 장애물 접근이 감지되면 ChildLock을 ON으로 설정하고 도어패널에 ON/OFF 상태를 표시한다.
-2. 에어백 전개 시 Emergency 상태를 설정하고 ChildLock을 OFF로 해제하며 클러스터에 Emergency를 표시한다.
-3. 내부 손잡이 개방 요청 시 Emergency 상태를 우선 확인한다.
-4. Emergency 상태인 경우 차일드락을 무시하고 도어 개방을 허용한다.
-5. Emergency가 아닌 경우 ChildLock 상태에 따라 도어 개방을 허용하거나 차단한다.
+---
 
-### 2.2.6 Postconditions (사후 조건)
-- Emergency 상태에서는 도어 개방이 허용되고 클러스터에 Emergency가 표시된다.
-- 일반 상태에서는 ChildLock ON/OFF에 따라 도어 개방이 허용 또는 차단되며 도어패널에는 ON/OFF 상태만 표시된다.
+### **2.2.2 참여 요소 (Sequence Diagram 기준 명칭 통일)**
+
+- **Rear Passenger**  
+  내부 손잡이를 조작하는 탑승자
+
+- **Vehicle Sensors**  
+  rearObstacleApproachDetected, airbagDeployed 이벤트 발생
+
+- **Rear Door Interface**  
+  내부 손잡이 입력 수신 및 도어 개방/차단 수행
+
+- **ECLSController**  
+  도어 개방 허용/차단 판단, ChildLock 및 Emergency 상태 제어, NVM 저장/복원 관리
+
+- **Vehicle State Interface**  
+  Emergency Reset 요청 전달
+
+- **ChildLockState**  
+  ChildLock 출력 상태 제어
+
+- **Cluster Interface**  
+  ChildLock 및 Emergency 상태 표시
+
+- **NVM**  
+  ChildLock 및 Emergency 상태 비휘발성 저장소
+
+- **Power Monitor**  
+  전원 인가, 리셋, Brownout 임박 이벤트 감지 및 통지
+
+---
+
+### **2.2.3 Preconditions (사전 조건)**
+
+1. ECLSController와 Rear Door Interface 간 통신이 정상적으로 구성되어 있어야 한다.  
+2. ChildLock 및 Emergency 상태는 NVM에 저장 및 복원이 가능해야 한다.  
+3. Power Monitor는 Power On Reset 및 Brownout 임박 이벤트를 ECLSController에 전달할 수 있어야 한다.  
+4. 내부 손잡이 개방 요청 판단 시, 확정 상태(NVM 복원값 또는 이에 준하는 상태)를 사용해야 한다.
+
+---
+
+### **2.2.4 Trigger (트리거)**
+
+- **주 트리거**
+  - Rear Passenger가 내부 손잡이를 조작함
+  - Rear Door Interface가 ECLSController로 openRequest() 전송
+
+- **보조 트리거**
+  - rearObstacleApproachDetected() 발생
+  - airbagDeployed() 발생
+  - notifyBrownoutImminent() 발생
+  - notifyPowerOnReset() 발생
+  - resetEmergency() 발생
+
+---
+
+### **2.2.5 Main Flow**
+
+#### **1) 전원 인가 / 리셋 후 상태 복원**
+
+1. Power Monitor는 ECLSController에 notifyPowerOnReset()을 전달한다.  
+2. ECLSController는 NVM에서 ChildLock, Emergency, validity 상태를 읽는다.  
+3. validity가 VALID인 경우 다음을 수행한다.  
+   - Emergency가 TRUE이면 ChildLock을 OFF로 강제하고 Emergency 표시를 유지한다.  
+   - Emergency가 FALSE이면 저장된 ChildLock 상태를 적용 및 표시한다.  
+4. validity가 INVALID인 경우 보수적 기본 상태를 적용하고 NVM에 재저장한다.
+
+---
+
+#### **2) ChildLock 상태 변경 처리**
+
+1. rearObstacleApproachDetected 이벤트가 발생한다.  
+2. ECLSController는 ChildLock ON을 결정한다.  
+3. ChildLock 상태 변경 시 출력 적용 전에 NVM에 즉시 저장한다.  
+4. 저장 완료 후 ChildLock 출력 및 클러스터 표시를 갱신한다.
+
+---
+
+#### **3) Emergency 상태 진입 처리**
+
+1. airbagDeployed 이벤트가 발생한다.  
+2. ECLSController는 Emergency 상태를 TRUE로 설정한다.  
+3. ChildLock을 OFF로 강제한다.  
+4. Emergency 및 ChildLock 상태를 NVM에 우선 저장한다.  
+5. 클러스터에 Emergency 상태를 표시한다.
+
+---
+
+#### **4) 전원 차단 임박(Brownout) 처리**
+
+1. Power Monitor가 notifyBrownoutImminent()를 전달한다.  
+2. ECLSController는 Fail-safe 모드로 진입한다.  
+3. 현재 확정된 ChildLock 및 Emergency 상태를 NVM에 즉시 저장한다.  
+4. ChildLock 출력 및 클러스터 표시는 Hold 상태로 유지한다.
+
+---
+
+#### **5) 내부 손잡이 개방 요청 처리**
+
+1. Rear Passenger가 내부 손잡이를 조작한다.  
+2. Rear Door Interface는 openRequest()를 ECLSController로 전달한다.  
+3. ECLSController는 NVM에서 상태를 재확인한다.  
+4. validity가 INVALID인 경우 도어 개방을 차단한다.  
+5. validity가 VALID인 경우 다음과 같이 처리한다.  
+   - Emergency가 TRUE이면 도어 개방을 허용한다.  
+   - Emergency가 FALSE이고 ChildLock이 ON이면 도어 개방을 차단한다.  
+   - Emergency가 FALSE이고 ChildLock이 OFF이면 도어 개방을 허용한다.
+
+---
+
+#### **6) Emergency Reset 처리**
+
+1. Vehicle State Interface를 통해 resetEmergency()가 전달된다.  
+2. ECLSController는 Emergency 상태를 FALSE로 설정한다.  
+3. 변경된 상태를 NVM에 저장한다.  
+4. 클러스터에서 Emergency 표시를 해제한다.
+
+---
+
+### **2.2.6 Postconditions**
+
+- 내부 손잡이 개방 요청은 Allow 또는 Block으로 명확히 처리된다.  
+- ChildLock 및 Emergency 상태는 항상 NVM에 저장된 확정 상태로 유지된다.  
+- 전원 차단 및 복전 이후에도 도어 잠금/해제 상태의 불명확성이 발생하지 않는다.  
+- Emergency 상태에서는 탑승자 탈출이 우선 보장되며, Reset 수행 시 정상 상태로 복귀된다.
 
 ## 2.3 UC-6. 충돌/에어백 전개 시 자동 해제(구조 지원)
 
