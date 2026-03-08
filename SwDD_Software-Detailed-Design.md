@@ -87,3 +87,40 @@
 ### Flow Chart
 
 <img width="366" height="521" alt="uc3-flowchart" src="https://github.com/user-attachments/assets/f822d92b-e8b2-4201-bcbe-c0dd150b6cfa" />
+
+## UC-5 차일드락 해제 조건 검증 (염시후)
+
+---
+
+### 기능 목록
+
+| 기능 ID | 기능명 | 설명 |
+|--------|--------|------|
+| F1 | 해제 조건 검증 요청 수신 | ChildLockController로부터 차일드락 해제 조건 검증 요청을 수신한다. |
+| F2 | 차량 속도 정보 요청 | Vehicle State System에 현재 차량 속도 정보를 요청한다. |
+| F3 | 후측방 위험 감지 상태 요청 | RCTA System에 후측방 위험 감지 상태 정보를 요청한다. |
+| F4 | 해제 가능 여부 판단 | 차량 속도와 후측방 위험 감지 상태를 기반으로 차일드락 해제 가능 여부를 판단한다. |
+| F5 | 통신 오류 처리 및 Fail-safe 적용 | 차량 속도 정보 또는 RCTA 정보 수신 실패 시 fail-safe 정책을 적용하여 차일드락 해제를 불가로 판단한다. |
+| F6 | 해제 가능 여부 결과 반환 | 차일드락 해제 가능 여부 판단 결과를 ChildLockController에 반환한다. |
+
+---
+
+### Function 정의
+
+| 기능 ID | Function Name | 설명 | Input | Output |
+|--------|---------------|------|-------|--------|
+| F1 | validateUnlockRequest() | ChildLockController로부터 차일드락 해제 조건 검증 요청을 수신한다. | 없음 | validationRequested : bool – 해제 조건 검증 요청 수신 여부 |
+| F2 | requestVehicleSpeed() | Vehicle State System에 현재 차량 속도 정보를 요청한다. | 없음 | vehicleSpeed : float – 현재 차량 속도 값 |
+| F3 | requestRearSideRisk() | RCTA System에 후측방 위험 감지 상태 정보를 요청한다. | 없음 | rearSideRisk : bool – 후측방 위험 감지 여부 |
+| F4 | determineUnlockCondition() | 차량 속도와 후측방 위험 감지 상태를 기반으로 차일드락 해제 가능 여부를 판단한다. | vehicleSpeed : float – 현재 차량 속도 값 <br> rearSideRisk : bool – 후측방 위험 감지 여부 | unlockResult : UnlockResult – 차일드락 해제 가능 여부 판단 결과 |
+| F5 | handleCommunicationFailure() | 차량 속도 정보 또는 RCTA 정보 수신 실패 시 fail-safe 정책을 적용하고 해제 불가 상태를 설정한다. | communicationStatus : bool – 통신 정상 여부 | failSafeApplied : bool – fail-safe 정책 적용 여부 |
+| F6 | returnUnlockResult() | 차일드락 해제 가능 여부 판단 결과를 ChildLockController에 반환한다. | unlockResult : UnlockResult – 차일드락 해제 가능 여부 판단 결과 | resultSent : bool – 판단 결과 반환 완료 여부 |
+
+---
+
+### enum 타입 정의
+
+#### UnlockResult
+
+### Flow chart
+<img width="837" height="677" alt="image" src="https://github.com/user-attachments/assets/b7bac53d-ebed-422f-b4d5-71e117acc2e2" />
