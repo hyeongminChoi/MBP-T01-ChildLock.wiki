@@ -52,6 +52,54 @@
 
 ---
 
+# SwDD — UC-2. 비상 상황 자동 해제
+
+> **기준 문서:** SwRS v2 | **작성자:** 권승회 | **작성일:** 2026-03-08
+
+---
+
+## 기능 목록
+
+| 기능 ID | 기능명 | 설명 |
+|---|---|---|
+| F1 | 비상 해제 요청 수신 | Crash Signal Interface로부터 비상 상황 자동 해제 요청 이벤트를 수신한다. |
+| F2 | 현재 차일드락 상태 조회 | 현재 차일드락이 ON인지 OFF인지 조회한다. |
+| F3 | 차일드락 상태 변경 여부 결정 | 현재 상태를 기준으로 상태 변경이 필요한지 판단한다. |
+| F4 | 차일드락 강제 해제 처리 | 현재 ON 상태라면 OFF로 변경할 목표 상태를 결정한다. |
+| F5 | Rear Door Module 상태 반영 요청 | 결정된 차일드락 상태(OFF)를 후석 도어 모듈에 적용 요청한다. |
+| F6 | Rear Door Module 반영 결과 확인 | Rear Door Module로부터 ACK 수신 여부와 상태 반영 성공 여부를 확인한다. |
+| F7 | 차일드락 상태 저장 | 상태 반영이 성공한 경우 최종 확정된 차일드락 상태를 내부 상태값에 저장한다. |
+| F8 | 차일드락 상태 표시 요청 | 최종 확정된 차일드락 상태를 도어 패널 LED에 표시하도록 UC-3을 호출한다. |
+| F9 | 비상 해제 알림 요청 | 비상 상황에 의해 차일드락이 자동 해제되었음을 클러스터/HMI에 표시하도록 UC-4를 호출한다. |
+| F10 | 반영 실패 예외 처리 | Rear Door Module 반영 실패 또는 ACK 미수신 시 오류를 처리한다. |
+
+---
+
+## Function 정의
+
+| 기능 ID | Function Name | 설명 | Input | Output |
+|---|---|---|---|---|
+| F1 | `receiveEmergencyUnlockRequest()` | Crash Signal Interface로부터 비상 상황 자동 해제 요청 이벤트를 수신한다. | `crashSignal : int` - 비상 이벤트 신호 (1 = 발생) | `requestReceived : bool` - 요청 수신 여부 |
+| F2 | `getCurrentChildLockState()` | 현재 차일드락이 ON인지 OFF인지 조회한다. | 없음 | `currentState : ChildLockState` - 현재 차일드락 상태 |
+| F3 | `determineEmergencyAction()` | 현재 상태를 기준으로 상태 변경이 필요한지 판단한다. | `currentState : ChildLockState` - 현재 차일드락 상태 | `actionNeeded : bool` - 상태 변경 필요 여부 |
+| F4 | `setChildLockOff()` | 현재 ON 상태라면 차일드락을 OFF로 강제 해제할 목표 상태를 결정한다. | 없음 | `targetState : ChildLockState` - 설정 대상 상태 |
+| F5 | `applyChildLockStateToRearDoorModule()` | 결정된 차일드락 상태(OFF)를 후석 도어 모듈에 적용 요청한다. | `targetState : ChildLockState` - 적용할 차일드락 상태 | `applyRequestSent : bool` - 적용 요청 송신 여부 |
+| F6 | `checkRearDoorModuleAck()` | Rear Door Module로부터 ACK 수신 여부와 상태 반영 성공 여부를 확인한다. | 없음 | `ackReceived : bool` - ACK 수신 여부<br>`applySuccess : bool` - 상태 반영 성공 여부 |
+| F7 | `saveChildLockState()` | 상태 반영이 성공한 경우 최종 확정된 차일드락 상태를 내부 상태값에 저장한다. | `finalState : ChildLockState` - 최종 확정 상태 | `saveSuccess : bool` - 저장 성공 여부 |
+| F8 | `requestChildLockLedStatusDisplay()` | 최종 확정된 차일드락 상태를 운전자가 확인할 수 있도록 UC-3을 호출하여 LED 표시를 요청한다. | `finalState : ChildLockState` - 표시할 차일드락 상태 | `displayRequestSent : bool` - LED 표시 요청 송신 여부 |
+| F9 | `requestEmergencyUnlockNotification()` | 비상 상황에 의해 차일드락이 자동 해제되었음을 클러스터/HMI에 표시하도록 UC-4를 호출한다. | `finalState : ChildLockState` - 현재 차일드락 상태 | `notificationRequested : bool` - 알림 요청 여부 |
+| F10 | `handleRearDoorApplyFailure()` | Rear Door Module 반영 실패 또는 ACK 미수신 시 차일드락 상태를 변경 전 상태로 유지하고 해당 오류를 처리한다. | `previousState : ChildLockState` - 변경 전 상태<br>`ackReceived : bool` - ACK 수신 여부 | `restoredState : ChildLockState` - 복구 또는 유지된 상태<br>`errorHandled : bool` - 오류 처리 완료 여부 |
+
+---
+
+## enum 타입 정의
+
+### `ChildLockState`
+- `ON`
+- `OFF`
+
+---
+
 ## UC-3 차일드락 상태 표시(운전석 도어패널LED)
 
 ### 기능 목록
