@@ -52,7 +52,7 @@
 
 ---
 
-# SwDD — UC-2. 비상 상황 자동 해제
+# UC-2. 비상 상황 자동 해제
 
 > **기준 문서:** SwRS v2 | **작성자:** 권승회 | **작성일:** 2026-03-08
 
@@ -139,6 +139,60 @@
 ### Flow Chart
 
 <img width="366" height="521" alt="uc3-flowchart" src="https://github.com/user-attachments/assets/f822d92b-e8b2-4201-bcbe-c0dd150b6cfa" />
+
+---
+
+# UC-4. 시스템 개입 상황 알림 제공
+
+> **기준 문서:** SwRS v2 | **작성자:** 권승회 | **작성일:** 2026-03-08
+
+---
+
+## 기능 목록
+
+| 기능 ID | 기능명 | 설명 |
+|---|---|---|
+| F1 | 시스템 개입 알림 요청 수신 | ChildLockController로부터 시스템 개입 상황 알림 요청을 수신한다. |
+| F2 | 알림 유형 결정 | 발생한 상황의 종류(상태 변경 거부 / 비상 자동 해제 / 시스템 오류)를 확인하여 알림 유형을 결정한다. |
+| F3 | 경고 메시지 송신 | 상태 변경 거부 상황에서 클러스터/HMI에 경고 메시지를 송신한다. |
+| F4 | 안내 메시지 송신 | 비상 자동 해제 상황에서 클러스터/HMI에 안내 메시지를 송신한다. |
+| F5 | 오류 메시지 송신 | 시스템 오류 상황에서 클러스터/HMI에 오류 메시지를 송신한다. |
+| F6 | 표시 반영 결과 확인 | 클러스터/HMI로부터 ACK 수신 여부와 메시지 표시 성공 여부를 확인한다. |
+| F7 | 표시 실패 예외 처리 | ACK 미수신, timeout 또는 표시 실패 시 차일드락 제어 기능을 유지하고 진단 로그에 기록한다. |
+
+---
+
+## Function 정의
+
+| 기능 ID | Function Name | 설명 | Input | Output |
+|---|---|---|---|---|
+| F1 | `receiveInterventionNotificationRequest()` | ChildLockController로부터 시스템 개입 상황 알림 요청을 수신한다. | `interventionType : InterventionType` - 시스템 개입 상황 유형 | `requestReceived : bool` - 요청 수신 여부 |
+| F2 | `determineNotificationType()` | 발생한 상황의 종류를 확인하여 전송할 알림 유형을 결정한다. | `interventionType : InterventionType` - 시스템 개입 상황 유형 | `notificationType : NotificationType` - 알림 유형 |
+| F3 | `displayWarning()` | 상태 변경 거부 상황에서 클러스터/HMI에 경고 메시지를 송신한다. | `message : char*` - 표시할 경고 메시지 | `commandSent : bool` - 메시지 송신 여부 |
+| F4 | `displayInfo()` | 비상 자동 해제 상황에서 클러스터/HMI에 안내 메시지를 송신한다. | `message : char*` - 표시할 안내 메시지 | `commandSent : bool` - 메시지 송신 여부 |
+| F5 | `displayFault()` | 시스템 오류 상황에서 클러스터/HMI에 오류 메시지를 송신한다. | `message : char*` - 표시할 오류 메시지 | `commandSent : bool` - 메시지 송신 여부 |
+| F6 | `checkClusterHmiAck()` | 클러스터/HMI로부터 ACK 수신 여부와 메시지 표시 성공 여부를 확인한다. | 없음 | `ackReceived : bool` - ACK 수신 여부<br>`displaySuccess : bool` - 메시지 표시 성공 여부 |
+| F7 | `handleClusterDisplayFailure()` | ACK 미수신, timeout 또는 표시 실패 시 차일드락 제어 기능을 유지하고 진단 로그에 기록한다. | `ackReceived : bool` - ACK 수신 여부 | `errorHandled : bool` - 오류 처리 완료 여부 |
+
+---
+
+## enum 타입 정의
+
+### `InterventionType`
+- `UNLOCK_DENIED`
+- `EMERGENCY_AUTO_UNLOCK`
+- `SYSTEM_FAULT`
+
+### `NotificationType`
+- `WARNING`
+- `INFO`
+- `FAULT`
+
+### Flowchart
+
+<img width="653" height="571" alt="UC_4 drawio" src="https://github.com/user-attachments/assets/c7fb9653-3619-4745-a8bc-951b3b1591d7" />
+
+---
 
 ## UC-5 차일드락 해제 조건 검증 (염시후)
 
