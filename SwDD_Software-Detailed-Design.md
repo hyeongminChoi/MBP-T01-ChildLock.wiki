@@ -98,6 +98,10 @@
 - `ON`
 - `OFF`
 
+### Flowchart
+
+<img width="466" height="792" alt="UC_2 drawio" src="https://github.com/user-attachments/assets/5534276c-3392-4dc3-9eb8-b973ec532796" />
+
 ---
 
 ## UC-3 차일드락 상태 표시(운전석 도어패널LED)
